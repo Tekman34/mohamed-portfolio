@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohamed Amine ElHabnouni — Software Engineering &amp; Intelligent Systems</title>
+  <meta name="description" content="Personal 3D portfolio of Mohamed Amine ElHabnouni, Software Engineering &amp; Intelligent Systems (GI-ILSI) student at ENSAM Meknès." />
+  <meta name="author" content="Mohamed Amine ElHabnouni" />
+  <meta name="theme-color" content="#050508" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mohamed Amine ElHabnouni — Software Engineer in Progress" />
+  <meta property="og:description" content="Curious builder studying Software Engineering &amp; Intelligent Systems at ENSAM Meknès. Minimal systems, algorithms, and web experiments." />
+  <meta property="og:site_name" content="Mohamed Amine ElHabnouni" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mohamed Amine ElHabnouni — Portfolio" />
+  <meta name="twitter:description" content="Curious builder. Software engineer in progress." />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050508'/%3E%3Cpolygon points='32,8 54,20 54,44 32,56 10,44 10,20' fill='none' stroke='%233b82ff' stroke-width='2.5'/%3E%3Cpath d='M21 42V22l11 12 11-12v20' fill='none' stroke='%23f2f2f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='2.5' fill='%238b5cf6'/%3E%3C/svg%3E" />
+
+  <!-- Typography: Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --bg: #050508;
+      --surface: #0c0c12;
+      --text: #f2f2f5;
+      --muted: #8a8a96;
+      --accent-blue: #3b82ff;
+      --accent-purple: #8b5cf6;
+
+      --surface-glass: rgba(12, 12, 18, 0.84);
+      --border-subtle: rgba(242, 242, 245, 0.1);
+      --border-hover: rgba(59, 130, 255, 0.55);
+      --glow-mixed: 0 0 24px rgba(59, 130, 255, 0.28), 0 0 48px rgba(139, 92, 246, 0.16);
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(59, 130, 255, 0.28);
+      color: var(--text);
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+      border-radius: 6px;
+      box-shadow: 0 0 14px rgba(59, 130, 255, 0.45);
+    }
+
+    body.is-pointer {
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       2. 3D CANVAS & WEBGL FALLBACK BACKGROUND
+       ========================================================================== */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.9s var(--ease-out), filter 0.6s var(--ease-out);
+    }
+
+    body.scene-ready #webgl-canvas {
+      opacity: 1;
+    }
+
+    body.panel-open #webgl-canvas {
+      filter: blur(5px);
+    }
+
+    /* Graceful CSS fallback when WebGL is unavailable */
+    #css-fallback-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(59, 130, 255, 0.1), transparent 45%),
+        radial-gradient(circle at 78% 72%, rgba(139, 92, 246, 0.1), transparent 48%),
+        var(--bg);
+      transition: filter 0.6s var(--ease-out), opacity 0.6s var(--ease-out);
+    }
+
+    body.webgl-fallback #css-fallback-bg {
+      display: block;
+    }
+
+    body.webgl-fallback #webgl-canvas {
+      display: none;
+    }
+
+    body.webgl-fallback.panel-open #css-fallback-bg {
+      filter: blur(5px);
+      opacity: 0.45;
+    }
+
+    .fallback-glyph {
+      position: absolute;
+      font-family: var(--font-mono);
+      color: rgba(242, 242, 245, 0.16);
+      user-select: none;
+      pointer-events: none;
+      animation: fallbackDrift linear infinite;
+    }
+
+    @keyframes fallbackDrift {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.08; }
+      50% { opacity: 0.26; }
+      100% { transform: translateY(-90px) rotate(18deg); opacity: 0.08; }
+    }
+
+    /* Subtle atmospheric vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(5, 5, 8, 0.72) 100%);
+    }
+
+    /* ==========================================================================
+       3. INTRO OVERLAY (1.5-2s clean fade, skippable)
+       ========================================================================== */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.6s var(--ease-out), visibility 0.6s var(--ease-out);
+    }
+
+    #intro-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-name {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(14px);
+      animation: introReveal 0.7s var(--ease-out) 0.08s forwards;
+    }
+
+    .intro-tagline {
+      margin-top: 0.75rem;
+      font-size: clamp(0.88rem, 1.6vw, 1.05rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      filter: blur(5px);
+      transform: translateY(10px);
+      animation: introReveal 0.65s var(--ease-out) 0.42s forwards;
+    }
+
+    .intro-skip {
+      position: absolute;
+      bottom: 2rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    @keyframes introReveal {
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       4. PERSISTENT TOP BAR
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem clamp(1.1rem, 4vw, 2.75rem);
+      background: linear-gradient(to bottom, rgba(5, 5, 8, 0.82), rgba(5, 5, 8, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    body.scene-ready .topbar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      transition: color 0.25s var(--ease-out), text-shadow 0.25s var(--ease-out);
+    }
+
+    .brand-btn:hover {
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(59, 130, 255, 0.7);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.65rem, 2.2vw, 1.8rem);
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.25rem, 1.2vw, 0.85rem);
+    }
+
+    .nav-link {
+      position: relative;
+      padding: 0.38rem 0.62rem;
+      font-size: 0.76rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      border-radius: 6px;
+      transition: color 0.25s var(--ease-out), text-shadow 0.25s var(--ease-out);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0.62rem;
+      right: 0.62rem;
+      bottom: 0.15rem;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.28s var(--ease-out);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--text);
+      text-shadow: 0 0 12px rgba(59, 130, 255, 0.45);
+    }
+
+    .nav-link.is-active::after,
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: rgba(12, 12, 18, 0.72);
+      transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    }
+
+    .lang-switch:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.2);
+    }
+
+    .lang-btn {
+      padding: 0.2rem 0.52rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      border-radius: 999px;
+      transition: color 0.25s var(--ease-out), background 0.25s var(--ease-out);
+    }
+
+    .lang-btn.is-active {
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(59, 130, 255, 0.26), rgba(139, 92, 246, 0.26));
+    }
+
+    /* ==========================================================================
+       5. HERO & ANCHORED 3D MENU LABELS
+       ========================================================================== */
+    #home-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-out);
+    }
+
+    body.scene-ready:not(.panel-open) #home-stage {
+      opacity: 1;
+    }
+
+    .hero-header {
+      position: absolute;
+      top: clamp(4.6rem, 17vh, 11.5rem);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      color: var(--muted);
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 4.6vw, 3.55rem);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .hero-title .accent-word {
+      background: linear-gradient(120deg, #ffffff 15%, var(--accent-blue) 62%, var(--accent-purple) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-tagline {
+      margin-top: 0.8rem;
+      font-size: clamp(0.92rem, 1.6vw, 1.12rem);
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Anchored HTML labels for the 3D menu objects */
+    #menu-nodes-ui {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .node-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: rgba(12, 12, 18, 0.72);
+      border: 1px solid rgba(242, 242, 245, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 0.74rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      white-space: nowrap;
+      transition:
+        color 0.28s var(--ease-out),
+        border-color 0.28s var(--ease-out),
+        box-shadow 0.28s var(--ease-out),
+        background 0.28s var(--ease-out);
+    }
+
+    body.panel-open .node-label {
+      pointer-events: none;
+    }
+
+    .node-label-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+    }
+
+    .node-label:hover,
+    .node-label:focus-visible,
+    .node-label.is-hovered {
+      color: var(--text);
+      background: rgba(18, 18, 28, 0.92);
+      border-color: var(--border-hover);
+      box-shadow: var(--glow-mixed);
+    }
+
+    .node-label:hover .node-label-indicator,
+    .node-label:focus-visible .node-label-indicator,
+    .node-label.is-hovered .node-label-indicator {
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    .node-fallback-icon {
+      display: none;
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent-blue);
+    }
+
+    /* Static layout for menu buttons when WebGL is unavailable */
+    body.webgl-fallback #menu-nodes-ui {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      padding-top: 12vh;
+    }
+
+    body.webgl-fallback .node-label {
+      position: static;
+      transform: none;
+      padding: 0.85rem 1.5rem;
+    }
+
+    body.webgl-fallback .node-fallback-icon {
+      display: inline-block;
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 1.35rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      color: var(--muted);
+      text-align: center;
+      width: 90%;
+    }
+
+    /* ==========================================================================
+       6. CONTENT OVERLAY PANELS (ABOUT, PROJECTS, CONTACT)
+       ========================================================================== */
+    .panel-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem clamp(1rem, 4vw, 2.5rem) 2rem;
+      background: rgba(5, 5, 8, 0.56);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.38s var(--ease-out), visibility 0.38s var(--ease-out);
+    }
+
+    .panel-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .panel-card {
+      position: relative;
+      width: min(100%, 820px);
+      max-height: calc(100vh - 6.5rem);
+      overflow-y: auto;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(1.6rem, 4vw, 3rem);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transform: translateY(16px) scale(0.985);
+      opacity: 0;
+      transition: transform 0.42s var(--ease-out), opacity 0.42s var(--ease-out);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(138, 138, 150, 0.35) transparent;
+    }
+
+    .panel-backdrop.is-open .panel-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .panel-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .panel-card::-webkit-scrollbar-thumb {
+      background: rgba(138, 138, 150, 0.3);
+      border-radius: 999px;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: var(--accent-blue);
+    }
+
+    .close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      transition:
+        color 0.25s var(--ease-out),
+        border-color 0.25s var(--ease-out),
+        box-shadow 0.25s var(--ease-out),
+        background 0.25s var(--ease-out);
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: rgba(59, 130, 255, 0.08);
+      box-shadow: var(--glow-mixed);
+    }
+
+    .panel-title {
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .panel-lead {
+      color: var(--muted);
+      font-size: clamp(0.95rem, 1.4vw, 1.06rem);
+      max-width: 64ch;
+      margin-bottom: 2rem;
+    }
+
+    /* ABOUT Sections */
+    .about-bio {
+      color: #d6d6df;
+      font-size: clamp(0.96rem, 1.45vw, 1.08rem);
+      font-weight: 300;
+      line-height: 1.75;
+      max-width: 65ch;
+      margin-bottom: 2rem;
+    }
+
+    .sub-heading {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 2.2rem;
+      list-style: none;
+    }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.36rem 0.78rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(242, 242, 245, 0.1);
+      color: var(--text);
+      transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    }
+
+    .tech-tag:hover {
+      border-color: rgba(59, 130, 255, 0.5);
+      box-shadow: 0 0 14px rgba(59, 130, 255, 0.2);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1.35rem;
+      border-left: 1px solid rgba(59, 130, 255, 0.35);
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -1.66rem;
+      top: 0.38rem;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 12px var(--accent-blue);
+    }
+
+    .timeline-period {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-purple);
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-role {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .timeline-school {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* PROJECTS Grid & Interactive Tilt Cards */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .project-card {
+      --rx: 0deg;
+      --ry: 0deg;
+      --mx: 50%;
+      --my: 50%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.45rem;
+      border-radius: 14px;
+      background:
+        radial-gradient(280px circle at var(--mx) var(--my), rgba(59, 130, 255, 0.1), transparent 70%),
+        rgba(5, 5, 8, 0.65);
+      border: 1px solid var(--border-subtle);
+      transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition:
+        transform 0.22s var(--ease-out),
+        border-color 0.28s var(--ease-out),
+        box-shadow 0.28s var(--ease-out);
+    }
+
+    .project-card:hover,
+    .project-card:focus-within {
+      border-color: rgba(139, 92, 246, 0.5);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(59, 130, 255, 0.16);
+    }
+
+    .project-title {
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.45rem;
+    }
+
+    .project-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.15rem;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      list-style: none;
+    }
+
+    .project-tags li {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.52rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #c8c8d4;
+    }
+
+    .project-link {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0;
+      transition: color 0.25s var(--ease-out), text-shadow 0.25s var(--ease-out);
+    }
+
+    .project-link:hover {
+      color: #7ab0ff;
+      text-shadow: 0 0 12px rgba(59, 130, 255, 0.65);
+    }
+
+    .project-soon {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.2rem 0;
+    }
+
+    /* CONTACT Links */
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid rgba(242, 242, 245, 0.08);
+    }
+
+    .contact-link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.3rem;
+      transition: color 0.28s var(--ease-out);
+    }
+
+    .contact-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      box-shadow: 0 0 14px var(--accent-blue), 0 0 24px var(--accent-purple);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.32s var(--ease-out);
+    }
+
+    .contact-link:hover::after,
+    .contact-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .contact-platform {
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .contact-handle {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: color 0.25s var(--ease-out);
+    }
+
+    .contact-link:hover .contact-handle {
+      color: var(--text);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      transition:
+        color 0.25s var(--ease-out),
+        border-color 0.25s var(--ease-out),
+        box-shadow 0.25s var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      box-shadow: var(--glow-mixed);
+    }
+
+    /* Copy Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 60;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      background: rgba(12, 12, 18, 0.94);
+      border: 1px solid rgba(59, 130, 255, 0.55);
+      box-shadow: var(--glow-mixed);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out), visibility 0.28s;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    /* ==========================================================================
+       7. CUSTOM CURSOR DOT (Desktop fine-pointer only)
+       ========================================================================== */
+    .cursor-dot,
+    .cursor-ring {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 100;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-dot {
+        display: block;
+        width: 5px;
+        height: 5px;
+        background: var(--text);
+        box-shadow: 0 0 8px var(--accent-blue);
+      }
+
+      .cursor-ring {
+        display: block;
+        width: 26px;
+        height: 26px;
+        border: 1px solid rgba(59, 130, 255, 0.42);
+        transition: width 0.22s var(--ease-out), height 0.22s var(--ease-out), border-color 0.22s var(--ease-out), background 0.22s var(--ease-out);
+      }
+
+      body.cursor-active .cursor-ring {
+        width: 38px;
+        height: 38px;
+        border-color: rgba(139, 92, 246, 0.8);
+        background: rgba(59, 130, 255, 0.08);
+      }
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE & REDUCED MOTION
+       ========================================================================== */
+    @media (max-width: 767px) {
+      .topbar {
+        padding: 0.85rem 1rem;
+      }
+
+      .brand-text-full {
+        display: none;
+      }
+
+      .nav-link {
+        padding: 0.32rem 0.42rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
+      }
+
+      .hero-header {
+        top: clamp(4.1rem, 10.5vh, 6rem);
+      }
+
+      .hero-eyebrow {
+        font-size: 0.62rem;
+        letter-spacing: 0.18em;
+        margin-bottom: 0.4rem;
+      }
+
+      .hero-tagline {
+        margin-top: 0.45rem;
+        font-size: 0.86rem;
+      }
+
+      .node-label {
+        padding: 0.36rem 0.82rem;
+        font-size: 0.68rem;
+        letter-spacing: 0.2em;
+      }
+
+      body.webgl-fallback #menu-nodes-ui {
+        flex-direction: column;
+        padding-top: 16vh;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-backdrop {
+        padding: 4.3rem 0.85rem 1rem;
+      }
+
+      .panel-card {
+        max-height: calc(100vh - 5.3rem);
+        padding: 1.35rem 1.15rem;
+      }
+
+      .stage-hint {
+        bottom: 0.85rem;
+        font-size: 0.62rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15ms !important;
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas & Graceful Fallback -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+  <div id="css-fallback-bg" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Intro Overlay (Skippable) -->
+  <div id="intro-overlay" role="presentation" aria-hidden="true">
+    <p class="intro-name">Mohamed Amine ElHabnouni</p>
+    <p class="intro-tagline" data-i18n="hero.tagline">Curious builder. Software engineer in progress.</p>
+    <span class="intro-skip" data-i18n="intro.skip">Click anywhere to enter</span>
+  </div>
+
+  <!-- Persistent Top Navigation Bar -->
+  <header class="topbar">
+    <button type="button" class="brand-btn" data-nav="home" aria-label="Mohamed Amine ElHabnouni — Home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>MAE</span>
+      <span class="brand-text-full" style="color: var(--muted); font-weight: 300; letter-spacing: 0.08em;">/ Portfolio</span>
+    </button>
+
+    <div class="topbar-right">
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link is-active" data-nav="home" data-i18n="nav.home" aria-current="page">Home</button>
+        <button type="button" class="nav-link" data-nav="about" data-i18n="nav.about">About</button>
+        <button type="button" class="nav-link" data-nav="projects" data-i18n="nav.projects">Projects</button>
+        <button type="button" class="nav-link" data-nav="contact" data-i18n="nav.contact">Contact</button>
+      </nav>
+
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Home Stage & 3D Menu Anchors -->
+  <main id="home-stage">
+    <div class="hero-header">
+      <span class="hero-eyebrow" data-i18n="hero.eyebrow">ENSAM Meknès · GI-ILSI</span>
+      <h1 class="hero-title">
+        Mohamed Amine <span class="accent-word">ElHabnouni</span>
+      </h1>
+      <p class="hero-tagline" data-i18n="hero.tagline">Curious builder. Software engineer in progress.</p>
+    </div>
+
+    <!-- HTML Labels Anchored to 3D Objects -->
+    <div id="menu-nodes-ui" role="navigation" aria-label="3D Section Menu">
+      <button type="button" class="node-label" id="label-about" data-node="about">
+        <svg class="node-fallback-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/></svg>
+        <span class="node-label-indicator" aria-hidden="true"></span>
+        <span data-i18n="menu.about">ABOUT</span>
+      </button>
+
+      <button type="button" class="node-label" id="label-projects" data-node="projects">
+        <svg class="node-fallback-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        <span class="node-label-indicator" aria-hidden="true"></span>
+        <span data-i18n="menu.projects">PROJECTS</span>
+      </button>
+
+      <button type="button" class="node-label" id="label-contact" data-node="contact">
+        <svg class="node-fallback-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="node-label-indicator" aria-hidden="true"></span>
+        <span data-i18n="menu.contact">CONTACT</span>
+      </button>
+    </div>
+
+    <p class="stage-hint" data-i18n="hero.hint">Select a geometric node to explore</p>
+  </main>
+
+  <!-- ========================================================================
+       PANEL 1: ABOUT
+       ======================================================================== -->
+  <section
+    id="panel-about"
+    class="panel-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="about-heading"
+    aria-hidden="true"
+  >
+    <div class="panel-card">
+      <div class="panel-top">
+        <span class="panel-eyebrow" data-i18n="about.eyebrow">01 / ABOUT</span>
+        <button type="button" class="close-btn" data-close data-i18n-aria="common.closeAria" aria-label="Close panel">
+          <span data-i18n="common.close">Close</span>
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <h2 id="about-heading" class="panel-title">Mohamed Amine ElHabnouni</h2>
+      <p class="about-bio" data-i18n="about.bio">
+        I build things to understand how they work. Currently in my third year at ENSAM Meknès studying Software Engineering and Intelligent Systems, spending quiet hours tinkering with systems, algorithms, and side projects. Minimal on the surface, deliberate underneath.
+      </p>
+
+      <h3 class="sub-heading" data-i18n="about.stackTitle">Core Stack</h3>
+      <ul class="stack-row" aria-label="Technical skills">
+        <li class="tech-tag">C</li>
+        <li class="tech-tag">Java</li>
+        <li class="tech-tag">Python</li>
+        <li class="tech-tag">JavaScript</li>
+        <li class="tech-tag">HTML5</li>
+        <li class="tech-tag">CSS3</li>
+        <li class="tech-tag" data-i18n="about.oopTag">OOP</li>
+        <li class="tech-tag">SQL</li>
+        <li class="tech-tag">Linux &amp; Git</li>
+      </ul>
+
+      <h3 class="sub-heading" data-i18n="about.eduTitle">Education</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-period" data-i18n="about.eduPeriod">3rd-Year Engineering Student</span>
+          <h4 class="timeline-role" data-i18n="about.eduDegree">Software Engineering &amp; Intelligent Systems (GI-ILSI)</h4>
+          <p class="timeline-school" data-i18n="about.eduSchool">ENSAM Meknès — Université Moulay Ismail, Morocco</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PANEL 2: PROJECTS
+       ======================================================================== -->
+  <section
+    id="panel-projects"
+    class="panel-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="projects-heading"
+    aria-hidden="true"
+  >
+    <div class="panel-card">
+      <div class="panel-top">
+        <span class="panel-eyebrow" data-i18n="projects.eyebrow">02 / PROJECTS</span>
+        <button type="button" class="close-btn" data-close data-i18n-aria="common.closeAria" aria-label="Close panel">
+          <span data-i18n="common.close">Close</span>
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <h2 id="projects-heading" class="panel-title" data-i18n="projects.title">Selected Work</h2>
+      <p class="panel-lead" data-i18n="projects.subtitle">Small tools, experiments, and systems built out of curiosity.</p>
+
+      <div class="projects-grid">
+        <!-- Project 1 -->
+        <article class="project-card">
+          <div>
+            <h3 class="project-title" data-i18n="projects.p1.title">MiniSH</h3>
+            <p class="project-desc" data-i18n="projects.p1.desc">Minimal Unix command interpreter built from scratch with pipelines, I/O redirection, and signal handling.</p>
+          </div>
+          <div class="project-footer">
+            <ul class="project-tags">
+              <li>C</li>
+              <li>POSIX</li>
+              <li>Linux</li>
+            </ul>
+            <a id="project-link-1" href="https://github.com/mohamed-amine-elhabnouni" target="_blank" rel="noopener noreferrer" class="project-link">
+              <span data-i18n="projects.viewCode">Source</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="project-card">
+          <div>
+            <h3 class="project-title" data-i18n="projects.p2.title">PathGrid</h3>
+            <p class="project-desc" data-i18n="projects.p2.desc">Interactive sandbox visualizing A*, Dijkstra, and greedy heuristic search across weighted mazes in real time.</p>
+          </div>
+          <div class="project-footer">
+            <ul class="project-tags">
+              <li>JavaScript</li>
+              <li>HTML / CSS</li>
+              <li>Canvas</li>
+            </ul>
+            <a id="project-link-2" href="https://github.com/mohamed-amine-elhabnouni" target="_blank" rel="noopener noreferrer" class="project-link">
+              <span data-i18n="projects.viewLive">Explore</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="project-card">
+          <div>
+            <h3 class="project-title" data-i18n="projects.p3.title">AtlasOOP</h3>
+            <p class="project-desc" data-i18n="projects.p3.desc">Modular academic scheduling and resource engine structured around clean domain models and relational persistence.</p>
+          </div>
+          <div class="project-footer">
+            <ul class="project-tags">
+              <li>Java</li>
+              <li data-i18n="about.oopTag">OOP</li>
+              <li>SQL</li>
+            </ul>
+            <a id="project-link-3" href="https://github.com/mohamed-amine-elhabnouni" target="_blank" rel="noopener noreferrer" class="project-link">
+              <span data-i18n="projects.viewCode">Source</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article class="project-card">
+          <div>
+            <h3 class="project-title" data-i18n="projects.p4.title">MicroNet</h3>
+            <p class="project-desc" data-i18n="projects.p4.desc">Lightweight neural network playground written without ML frameworks to inspect gradients from pure matrices.</p>
+          </div>
+          <div class="project-footer">
+            <ul class="project-tags">
+              <li>Python</li>
+              <li data-i18n="projects.p4.tag2">Algorithms</li>
+            </ul>
+            <span class="project-soon" data-i18n="projects.comingSoon">Coming soon</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PANEL 3: CONTACT
+       ======================================================================== -->
+  <section
+    id="panel-contact"
+    class="panel-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="contact-heading"
+    aria-hidden="true"
+  >
+    <div class="panel-card">
+      <div class="panel-top">
+        <span class="panel-eyebrow" data-i18n="contact.eyebrow">03 / CONTACT</span>
+        <button type="button" class="close-btn" data-close data-i18n-aria="common.closeAria" aria-label="Close panel">
+          <span data-i18n="common.close">Close</span>
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <h2 id="contact-heading" class="panel-title" data-i18n="contact.title">Start a Conversation</h2>
+      <p class="panel-lead" data-i18n="contact.subtitle">Open to internships, side-project collaborations, and thoughtful engineering discussions.</p>
+
+      <div class="contact-list">
+        <div class="contact-row">
+          <a id="contact-github" href="https://github.com/mohamed-amine-elhabnouni" target="_blank" rel="noopener noreferrer" class="contact-link">
+            <span class="contact-platform">GitHub</span>
+            <span class="contact-handle" id="contact-github-label">@mohamed-amine-elhabnouni ↗</span>
+          </a>
+        </div>
+
+        <div class="contact-row">
+          <a id="contact-linkedin" href="https://www.linkedin.com/in/mohamed-amine-elhabnouni" target="_blank" rel="noopener noreferrer" class="contact-link">
+            <span class="contact-platform">LinkedIn</span>
+            <span class="contact-handle" id="contact-linkedin-label">Mohamed Amine ElHabnouni ↗</span>
+          </a>
+        </div>
+
+        <div class="contact-row">
+          <a id="contact-email" href="mailto:m.elhabnouni@edu.umi.ac.ma" class="contact-link">
+            <span class="contact-platform" data-i18n="contact.emailLabel">Email</span>
+            <span class="contact-handle" id="contact-email-label">m.elhabnouni@edu.umi.ac.ma</span>
+          </a>
+          <button type="button" id="copy-email-btn" class="copy-btn" data-i18n="contact.copy">Copy address</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessible Live Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" data-i18n="contact.copied">Address copied to clipboard</div>
+
+  <!-- Optional Desktop Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Three.js r128 (Pinned CDNJS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. OWNER PROFILE & LINKS (Edit URLs and handles here)
+         ======================================================================== */
+      const OWNER_LINKS = {
+        githubUrl: 'https://github.com/mohamed-amine-elhabnouni',
+        githubHandle: '@mohamed-amine-elhabnouni ↗',
+        linkedinUrl: 'https://www.linkedin.com/in/mohamed-amine-elhabnouni',
+        linkedinHandle: 'Mohamed Amine ElHabnouni ↗',
+        email: 'm.elhabnouni@edu.umi.ac.ma',
+        projects: {
+          p1: 'https://github.com/mohamed-amine-elhabnouni',
+          p2: 'https://github.com/mohamed-amine-elhabnouni',
+          p3: 'https://github.com/mohamed-amine-elhabnouni'
+        }
+      };
+
+      /* ========================================================================
+         2. INTERNATIONALIZATION (EN | FR)
+         ======================================================================== */
+      const translations = {
+        en: {
+          'page.title': 'Mohamed Amine ElHabnouni — Software Engineering & Intelligent Systems',
+          'intro.skip': 'Click anywhere to enter',
+          'nav.home': 'Home',
+          'nav.about': 'About',
+          'nav.projects': 'Projects',
+          'nav.contact': 'Contact',
+          'hero.eyebrow': 'ENSAM Meknès · GI-ILSI',
+          'hero.tagline': 'Curious builder. Software engineer in progress.',
+          'hero.hint': 'Select a geometric node to explore',
+          'menu.about': 'ABOUT',
+          'menu.projects': 'PROJECTS',
+          'menu.contact': 'CONTACT',
+          'common.close': 'Close',
+          'common.closeAria': 'Close panel and return home',
+          'about.eyebrow': '01 / ABOUT',
+          'about.bio': 'I build things to understand how they work. Currently in my third year at ENSAM Meknès studying Software Engineering and Intelligent Systems, spending quiet hours tinkering with systems, algorithms, and side projects. Minimal on the surface, deliberate underneath.',
+          'about.stackTitle': 'Core Stack',
+          'about.oopTag': 'OOP',
+          'about.eduTitle': 'Education',
+          'about.eduPeriod': '3rd-Year Engineering Student',
+          'about.eduDegree': 'Software Engineering & Intelligent Systems (GI-ILSI)',
+          'about.eduSchool': 'ENSAM Meknès — Université Moulay Ismail, Morocco',
+          'projects.eyebrow': '02 / PROJECTS',
+          'projects.title': 'Selected Work',
+          'projects.subtitle': 'Small tools, experiments, and systems built out of curiosity.',
+          'projects.viewCode': 'Source',
+          'projects.viewLive': 'Explore',
+          'projects.comingSoon': 'Coming soon',
+          'projects.p1.title': 'MiniSH',
+          'projects.p1.desc': 'Minimal Unix command interpreter built from scratch with pipelines, I/O redirection, and signal handling.',
+          'projects.p2.title': 'PathGrid',
+          'projects.p2.desc': 'Interactive sandbox visualizing A*, Dijkstra, and greedy heuristic search across weighted mazes in real time.',
+          'projects.p3.title': 'AtlasOOP',
+          'projects.p3.desc': 'Modular academic scheduling and resource engine structured around clean domain models and relational persistence.',
+          'projects.p4.title': 'MicroNet',
+          'projects.p4.desc': 'Lightweight neural network playground written without ML frameworks to inspect gradients from pure matrices.',
+          'projects.p4.tag2': 'Algorithms',
+          'contact.eyebrow': '03 / CONTACT',
+          'contact.title': 'Start a Conversation',
+          'contact.subtitle': 'Open to internships, side-project collaborations, and thoughtful engineering discussions.',
+          'contact.emailLabel': 'Email',
+          'contact.copy': 'Copy address',
+          'contact.copied': 'Address copied to clipboard'
+        },
+        fr: {
+          'page.title': 'Mohamed Amine ElHabnouni — Génie Informatique & Systèmes Intelligents',
+          'intro.skip': 'Cliquer pour entrer',
+          'nav.home': 'Accueil',
+          'nav.about': 'À propos',
+          'nav.projects': 'Projets',
+          'nav.contact': 'Contact',
+          'hero.eyebrow': 'ENSAM Meknès · GI-ILSI',
+          'hero.tagline': 'Esprit curieux. Ingénieur logiciel en devenir.',
+          'hero.hint': 'Sélectionnez un objet géométrique pour explorer',
+          'menu.about': 'À PROPOS',
+          'menu.projects': 'PROJETS',
+          'menu.contact': 'CONTACT',
+          'common.close': 'Fermer',
+          'common.closeAria': 'Fermer le panneau et revenir à l’accueil',
+          'about.eyebrow': '01 / À PROPOS',
+          'about.bio': 'Je construis des choses pour comprendre comment elles fonctionnent. Élève-ingénieur en 3e année à l’ENSAM Meknès en Génie Informatique et Systèmes Intelligents, je consacre mon temps libre à explorer les systèmes, l’algorithmique et des projets personnels. Sobre en surface, réfléchi en profondeur.',
+          'about.stackTitle': 'Technologies',
+          'about.oopTag': 'POO',
+          'about.eduTitle': 'Formation',
+          'about.eduPeriod': 'Élève-ingénieur en 3e année',
+          'about.eduDegree': 'Génie Informatique & Systèmes Intelligents (GI-ILSI)',
+          'about.eduSchool': 'ENSAM Meknès — Université Moulay Ismail, Maroc',
+          'projects.eyebrow': '02 / PROJETS',
+          'projects.title': 'Projets choisis',
+          'projects.subtitle': 'Outils, expérimentations et systèmes nés de la curiosité.',
+          'projects.viewCode': 'Code source',
+          'projects.viewLive': 'Explorer',
+          'projects.comingSoon': 'À venir',
+          'projects.p1.title': 'MiniSH',
+          'projects.p1.desc': 'Interpréteur de commandes Unix minimaliste codé de zéro gérant les tubes, redirections et signaux.',
+          'projects.p2.title': 'PathGrid',
+          'projects.p2.desc': 'Bac à sable interactif visualisant A*, Dijkstra et la recherche gloutonne sur grilles pondérées en temps réel.',
+          'projects.p3.title': 'AtlasOOP',
+          'projects.p3.desc': 'Moteur modulaire de planification académique conçu autour d’un modèle orienté objet épuré et SQL.',
+          'projects.p4.title': 'MicroNet',
+          'projects.p4.desc': 'Réseau neuronal léger écrit sans framework pour observer la rétropropagation du gradient à la racine.',
+          'projects.p4.tag2': 'Algorithmique',
+          'contact.eyebrow': '03 / CONTACT',
+          'contact.title': 'Prendre contact',
+          'contact.subtitle': 'Ouvert aux stages, aux projets collaboratifs et aux échanges autour de l’ingénierie logicielle.',
+          'contact.emailLabel': 'E-mail',
+          'contact.copy': 'Copier l’adresse',
+          'contact.copied': 'Adresse copiée dans le presse-papiers'
+        }
+      };
+
+      /* Hydrate configurable links */
+      function applyOwnerLinks() {
+        const gh = document.getElementById('contact-github');
+        const ghLabel = document.getElementById('contact-github-label');
+        const li = document.getElementById('contact-linkedin');
+        const liLabel = document.getElementById('contact-linkedin-label');
+        const em = document.getElementById('contact-email');
+        const emLabel = document.getElementById('contact-email-label');
+        if (gh) gh.href = OWNER_LINKS.githubUrl;
+        if (ghLabel) ghLabel.textContent = OWNER_LINKS.githubHandle;
+        if (li) li.href = OWNER_LINKS.linkedinUrl;
+        if (liLabel) liLabel.textContent = OWNER_LINKS.linkedinHandle;
+        if (em) em.href = 'mailto:' + OWNER_LINKS.email;
+        if (emLabel) emLabel.textContent = OWNER_LINKS.email;
+
+        const p1 = document.getElementById('project-link-1');
+        const p2 = document.getElementById('project-link-2');
+        const p3 = document.getElementById('project-link-3');
+        if (p1 && OWNER_LINKS.projects.p1) p1.href = OWNER_LINKS.projects.p1;
+        if (p2 && OWNER_LINKS.projects.p2) p2.href = OWNER_LINKS.projects.p2;
+        if (p3 && OWNER_LINKS.projects.p3) p3.href = OWNER_LINKS.projects.p3;
+      }
+
+      let currentLang = 'en';
+
+      function detectInitialLang() {
+        try {
+          const saved = window.localStorage.getItem('mae_portfolio_lang');
+          if (saved === 'en' || saved === 'fr') return saved;
+        } catch (_) {
+          /* Ignore storage restrictions on file:// or private browsing */
+        }
+        const browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        return browserLang.startsWith('fr') ? 'fr' : 'en';
+      }
+
+      function setLanguage(lang) {
+        if (!translations[lang]) return;
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.title = translations[lang]['page.title'];
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (translations[lang][key] !== undefined) {
+            el.textContent = translations[lang][key];
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n-aria');
+          if (translations[lang][key] !== undefined) {
+            el.setAttribute('aria-label', translations[lang][key]);
+          }
+        });
+
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-lang') === lang;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        try {
+          window.localStorage.setItem('mae_portfolio_lang', lang);
+        } catch (_) {
+          /* Safe no-op */
+        }
+      }
+
+      /* ========================================================================
+         3. ENVIRONMENT & PREFERENCES DETECTION
+         ======================================================================== */
+      const reducedMotionQuery = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : { matches: false };
+      let prefersReducedMotion = Boolean(reducedMotionQuery.matches);
+
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', function (e) {
+          prefersReducedMotion = e.matches;
+        });
+      } else if (reducedMotionQuery.addListener) {
+        reducedMotionQuery.addListener(function (e) {
+          prefersReducedMotion = e.matches;
+        });
+      }
+
+      const isTouchDevice = Boolean(
+        ('ontouchstart' in window) ||
+        (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+      );
+
+      /* ========================================================================
+         4. INTRO CONTROLLER
+         ======================================================================== */
+      const introOverlay = document.getElementById('intro-overlay');
+      let introCompleted = false;
+      let introTimer = null;
+
+      function completeIntro() {
+        if (introCompleted) return;
+        introCompleted = true;
+        if (introTimer) clearTimeout(introTimer);
+        introOverlay.classList.add('is-hidden');
+        document.body.classList.add('scene-ready');
+      }
+
+      introOverlay.addEventListener('click', completeIntro);
+      window.addEventListener('keydown', function (e) {
+        if (!introCompleted && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+          completeIntro();
+        }
+      });
+
+      /* ========================================================================
+         5. PANEL & NAVIGATION STATE MACHINE
+         ======================================================================== */
+      const SECTION_IDS = ['about', 'projects', 'contact'];
+      let activeSection = null;
+      let lastTriggerElement = null;
+      let panelRevealTimer = null;
+
+      /* Camera glide state shared with Three.js scene */
+      const cameraGlide = {
+        active: false,
+        startTime: 0,
+        duration: 950,
+        fromPos: { x: 0, y: 0, z: 11.2 },
+        toPos: { x: 0, y: 0, z: 11.2 },
+        fromLook: { x: 0, y: 0, z: 0 },
+        toLook: { x: 0, y: 0, z: 0 },
+        currentLook: { x: 0, y: 0, z: 0 }
+      };
+
+      let sceneApi = null;
+
+      function updateNavHighlight(target) {
+        const navKey = target || 'home';
+        document.querySelectorAll('.nav-link').forEach(function (btn) {
+          const match = btn.getAttribute('data-nav') === navKey;
+          btn.classList.toggle('is-active', match);
+          if (match) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function hideAllPanels() {
+        SECTION_IDS.forEach(function (id) {
+          const panel = document.getElementById('panel-' + id);
+          if (panel) {
+            panel.classList.remove('is-open');
+            panel.setAttribute('aria-hidden', 'true');
+          }
+        });
+      }
+
+      function openSection(id, triggerEl) {
+        if (SECTION_IDS.indexOf(id) === -1) return;
+        completeIntro();
+
+        if (activeSection === id) return;
+        if (panelRevealTimer) clearTimeout(panelRevealTimer);
+
+        if (!activeSection) {
+          lastTriggerElement = triggerEl || document.activeElement;
+        }
+
+        const switchingBetweenPanels = Boolean(activeSection && activeSection !== id);
+        hideAllPanels();
+
+        activeSection = id;
+        document.body.classList.add('panel-open');
+        document.body.classList.remove('is-pointer');
+        updateNavHighlight(id);
+
+        if (sceneApi) {
+          sceneApi.glideToNode(id, switchingBetweenPanels ? 780 : 960);
+        }
+
+        const delay = (prefersReducedMotion || !sceneApi) ? 20 : (switchingBetweenPanels ? 340 : 520);
+        panelRevealTimer = setTimeout(function () {
+          const panel = document.getElementById('panel-' + id);
+          if (!panel || activeSection !== id) return;
+          panel.classList.add('is-open');
+          panel.setAttribute('aria-hidden', 'false');
+          const closeBtn = panel.querySelector('[data-close]');
+          if (closeBtn) closeBtn.focus({ preventScroll: true });
+        }, delay);
+      }
+
+      function closePanels() {
+        if (!activeSection) return;
+        if (panelRevealTimer) clearTimeout(panelRevealTimer);
+
+        hideAllPanels();
+        activeSection = null;
+        document.body.classList.remove('panel-open');
+        updateNavHighlight('home');
+
+        if (sceneApi) {
+          sceneApi.glideToHome(900);
+        }
+
+        if (lastTriggerElement && typeof lastTriggerElement.focus === 'function') {
+          lastTriggerElement.focus({ preventScroll: true });
+          lastTriggerElement = null;
+        }
+      }
+
+      /* Bind top navigation, anchored 3D labels, close buttons, backdrop clicks & keyboard */
+      document.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-nav');
+          if (target === 'home') {
+            closePanels();
+          } else {
+            openSection(target, btn);
+          }
+        });
+      });
+
+      let uiHoveredNode = null;
+
+      document.querySelectorAll('.node-label').forEach(function (btn) {
+        const nodeId = btn.getAttribute('data-node');
+        btn.addEventListener('click', function () {
+          openSection(nodeId, btn);
+        });
+        btn.addEventListener('mouseenter', function () {
+          uiHoveredNode = nodeId;
+        });
+        btn.addEventListener('mouseleave', function () {
+          if (uiHoveredNode === nodeId) uiHoveredNode = null;
+        });
+        btn.addEventListener('focus', function () {
+          uiHoveredNode = nodeId;
+        });
+        btn.addEventListener('blur', function () {
+          if (uiHoveredNode === nodeId) uiHoveredNode = null;
+        });
+      });
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', closePanels);
+      });
+
+      document.querySelectorAll('.panel-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closePanels();
+        });
+      });
+
+      /* Escape key + Focus trap inside open dialog */
+      window.addEventListener('keydown', function (e) {
+        if (!activeSection) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closePanels();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const activePanel = document.getElementById('panel-' + activeSection);
+          if (!activePanel || !activePanel.classList.contains('is-open')) return;
+          const focusables = activePanel.querySelectorAll(
+            'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+          );
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* ========================================================================
+         6. INTERACTIVE DETAILS (Language buttons, Copy email toast, Card tilt, Cursor)
+         ======================================================================== */
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLanguage(btn.getAttribute('data-lang'));
+        });
+      });
+
+      /* Email copy with clipboard fallback for file:// compatibility */
+      const copyBtn = document.getElementById('copy-email-btn');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast() {
+        if (!toastEl) return;
+        toastEl.textContent = translations[currentLang]['contact.copied'];
+        toastEl.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (_) {
+          /* Ignore */
+        }
+        document.body.removeChild(ta);
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          const email = OWNER_LINKS.email;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(email).then(showToast).catch(function () {
+              fallbackCopyText(email);
+              showToast();
+            });
+          } else {
+            fallbackCopyText(email);
+            showToast();
+          }
+        });
+      }
+
+      /* Project card subtle 3D tilt & radial glow */
+      if (!isTouchDevice) {
+        document.querySelectorAll('.project-card').forEach(function (card) {
+          card.addEventListener('pointermove', function (e) {
+            if (prefersReducedMotion) return;
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const ry = ((px - 0.5) * 7).toFixed(2) + 'deg';
+            const rx = ((0.5 - py) * 7).toFixed(2) + 'deg';
+            card.style.setProperty('--rx', rx);
+            card.style.setProperty('--ry', ry);
+            card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+            card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          });
+          card.addEventListener('pointerleave', function () {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+          });
+        });
+      }
+
+      /* Custom desktop cursor dot */
+      const cursorDot = document.getElementById('cursor-dot');
+      const cursorRing = document.getElementById('cursor-ring');
+      const cursorPos = { x: -100, y: -100, rx: -100, ry: -100 };
+
+      if (!isTouchDevice && cursorDot && cursorRing) {
+        window.addEventListener('pointermove', function (e) {
+          cursorPos.x = e.clientX;
+          cursorPos.y = e.clientY;
+          cursorDot.style.left = cursorPos.x + 'px';
+          cursorDot.style.top = cursorPos.y + 'px';
+          if (!sceneApi || prefersReducedMotion) {
+            cursorRing.style.left = cursorPos.x + 'px';
+            cursorRing.style.top = cursorPos.y + 'px';
+          }
+
+          const interactive = e.target && e.target.closest
+            ? e.target.closest('button, a, .project-card')
+            : null;
+          document.body.classList.toggle('cursor-active', Boolean(interactive || document.body.classList.contains('is-pointer')));
+        });
+      }
+
+      /* ========================================================================
+         7. GRACEFUL CSS FALLBACK BUILDER
+         ======================================================================== */
+      function activateCssFallback() {
+        document.body.classList.add('webgl-fallback');
+        const container = document.getElementById('css-fallback-bg');
+        if (!container) return;
+        const glyphs = ['{', '}', '<', '/>', '(', ')', '[', ']', ';', '=>', '0', '1', '#', '$', '0110', '101'];
+        const count = window.innerWidth < 768 ? 14 : 26;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const span = document.createElement('span');
+          span.className = 'fallback-glyph';
+          span.textContent = glyphs[i % glyphs.length];
+          span.style.left = ((i * 37) % 94 + 3) + '%';
+          span.style.top = ((i * 53) % 92 + 4) + '%';
+          span.style.fontSize = (0.85 + (i % 4) * 0.32) + 'rem';
+          span.style.animationDuration = (14 + (i % 7) * 3) + 's';
+          span.style.animationDelay = (-i * 1.3) + 's';
+          if (i % 3 === 0) span.style.color = 'rgba(59, 130, 255, 0.22)';
+          else if (i % 5 === 0) span.style.color = 'rgba(139, 92, 246, 0.22)';
+          frag.appendChild(span);
+        }
+        container.appendChild(frag);
+      }
+
+      /* ========================================================================
+         8. THREE.JS 3D SCENE & INTERACTIVE MENU
+         ======================================================================== */
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function createGlyphTexture(text, colorHex, glowHex) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 128, 128);
+        ctx.font = '500 44px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = glowHex;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = colorHex;
+        ctx.fillText(text, 64, 64);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createRadialGlowTexture(r, g, b) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ', 0.9)');
+        grad.addColorStop(0.4, 'rgba(' + r + ',' + g + ',' + b + ', 0.28)');
+        grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ', 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function initThreeScene() {
+        if (typeof window.THREE === 'undefined' || !window.WebGLRenderingContext) {
+          activateCssFallback();
+          return;
+        }
+        const canvas = document.getElementById('webgl-canvas');
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            antialias: true,
+            alpha: false,
+            powerPreference: 'high-performance'
+          });
+          if (!renderer || !renderer.getContext()) {
+            throw new Error('WebGL context unavailable');
+          }
+        } catch (_) {
+          activateCssFallback();
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x050508, 1);
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050508, 0.042);
+
+        const camera = new THREE.PerspectiveCamera(
+          45,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          100
+        );
+
+        function getHomeZ() {
+          return window.innerWidth < 768 ? 13.2 : 11.2;
+        }
+
+        camera.position.set(0, 0, getHomeZ());
+        cameraGlide.toPos.z = getHomeZ();
+
+        /* Subtle lights for glassy menu polyhedra */
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+        scene.add(ambientLight);
+
+        const blueLight = new THREE.DirectionalLight(0x3b82ff, 1.35);
+        blueLight.position.set(-6, 6, 8);
+        scene.add(blueLight);
+
+        const purpleLight = new THREE.DirectionalLight(0x8b5cf6, 1.25);
+        purpleLight.position.set(6, -5, 7);
+        scene.add(purpleLight);
+
+        /* --------------------------------------------------------------------
+           A. Floating 3D Code Symbols (40-60 on desktop, reduced on mobile)
+           -------------------------------------------------------------------- */
+        const SYMBOLS = [
+          '{', '}', '<', '/>', '(', ')', '[', ']', ';', '=>',
+          '0', '1', '#', '$', '01', '10', '0110', '1001'
+        ];
+        const PALETTE = [
+          { fill: '#f2f2f5', glow: 'rgba(242, 242, 245, 0.35)' },
+          { fill: '#7ab0ff', glow: 'rgba(59, 130, 255, 0.65)' },
+          { fill: '#b394ff', glow: 'rgba(139, 92, 246, 0.65)' }
+        ];
+
+        const textureCache = {};
+        function getSymbolTexture(sym, variantIdx) {
+          const key = sym + '_' + variantIdx;
+          if (!textureCache[key]) {
+            const p = PALETTE[variantIdx];
+            textureCache[key] = createGlyphTexture(sym, p.fill, p.glow);
+          }
+          return textureCache[key];
+        }
+
+        const isMobileInit = window.innerWidth < 768;
+        const symbolCount = isMobileInit ? 28 : 52;
+        const symbolsGroup = new THREE.Group();
+        scene.add(symbolsGroup);
+
+        const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1);
+        const symbolItems = [];
+
+        for (let i = 0; i < symbolCount; i++) {
+          const sym = SYMBOLS[i % SYMBOLS.length];
+          const variant = i % 5 === 0 ? 1 : (i % 7 === 0 ? 2 : 0);
+          const tex = getSymbolTexture(sym, variant);
+
+          const baseOpacity = 0.16 + Math.random() * 0.44;
+          const mat = new THREE.MeshBasicMaterial({
+            map: tex,
+            transparent: true,
+            opacity: baseOpacity,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+
+          const mesh = new THREE.Mesh(sharedPlaneGeo, mat);
+
+          /* Distribute in 3D space while leaving a clean central corridor for hero & menu */
+          let x = (Math.random() - 0.5) * 22;
+          let y = (Math.random() - 0.5) * 14;
+          const z = -15 + Math.random() * 17.5;
+          if (z > -2.5 && Math.abs(x) < 4.5 && Math.abs(y) < 3.4) {
+            x += (x >= 0 ? 4.8 : -4.8);
+          }
+
+          const scale = 0.48 + Math.random() * 0.72;
+          mesh.position.set(x, y, z);
+          mesh.scale.set(scale, scale, 1);
+          mesh.rotation.set(
+            (Math.random() - 0.5) * 0.6,
+            (Math.random() - 0.5) * 0.6,
+            (Math.random() - 0.5) * 0.45
+          );
+
+          symbolsGroup.add(mesh);
+          symbolItems.push({
+            mesh: mesh,
+            mat: mat,
+            baseX: x,
+            baseY: y,
+            baseZ: z,
+            baseOpacity: baseOpacity,
+            speedY: 0.08 + Math.random() * 0.16,
+            phase: Math.random() * Math.PI * 2,
+            ampX: 0.18 + Math.random() * 0.35,
+            rotSpeedX: (Math.random() - 0.5) * 0.22,
+            rotSpeedY: (Math.random() - 0.5) * 0.24,
+            rotSpeedZ: (Math.random() - 0.5) * 0.14
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           B. Faint Particle Dust Layer for Depth
+           -------------------------------------------------------------------- */
+        const dustCount = isMobileInit ? 95 : 210;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+          dustPositions[i * 3] = (Math.random() - 0.5) * 28;
+          dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+          dustPositions[i * 3 + 2] = -20 + Math.random() * 23;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+
+        const dustTex = createRadialGlowTexture(200, 215, 255);
+        const dustMat = new THREE.PointsMaterial({
+          size: 0.11,
+          map: dustTex,
+          transparent: true,
+          opacity: 0.38,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const dustPoints = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustPoints);
+
+        /* --------------------------------------------------------------------
+           C. Interactive 3D Menu Objects (ABOUT, PROJECTS, CONTACT)
+           -------------------------------------------------------------------- */
+        const menuGroup = new THREE.Group();
+        scene.add(menuGroup);
+
+        const blueGlowTex = createRadialGlowTexture(59, 130, 255);
+        const purpleGlowTex = createRadialGlowTexture(139, 92, 246);
+
+        function buildMenuNode(config) {
+          const group = new THREE.Group();
+
+          /* Invisible raycast hit sphere (visible: true with opacity: 0 for r128 raycaster) */
+          const hitGeo = new THREE.SphereGeometry(1.05, 14, 14);
+          const hitMat = new THREE.MeshBasicMaterial({
+            transparent: true,
+            opacity: 0,
+            depthWrite: false
+          });
+          const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+          hitMesh.userData.nodeId = config.id;
+          group.add(hitMesh);
+
+          /* Glassy dark polyhedron body */
+          const glassMat = new THREE.MeshPhongMaterial({
+            color: 0x0c0c16,
+            emissive: 0x070914,
+            specular: config.accentHex,
+            shininess: 110,
+            transparent: true,
+            opacity: 0.36,
+            flatShading: true,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          });
+          const glassMesh = new THREE.Mesh(config.outerGeo, glassMat);
+          group.add(glassMesh);
+
+          /* Crisp architectural outer wireframe */
+          const edgesGeo = new THREE.EdgesGeometry(config.outerGeo, config.edgeThreshold || 1);
+          const wireMat = new THREE.LineBasicMaterial({
+            color: 0xdadce8,
+            transparent: true,
+            opacity: 0.68
+          });
+          const wireSegments = new THREE.LineSegments(edgesGeo, wireMat);
+          group.add(wireSegments);
+
+          /* Counter-rotating inner accent core */
+          const innerEdges = new THREE.EdgesGeometry(config.innerGeo, 1);
+          const innerMat = new THREE.LineBasicMaterial({
+            color: config.accentHex,
+            transparent: true,
+            opacity: 0.45
+          });
+          const innerWire = new THREE.LineSegments(innerEdges, innerMat);
+          group.add(innerWire);
+
+          /* Soft additive glow halo */
+          const haloMat = new THREE.SpriteMaterial({
+            map: config.glowTex,
+            transparent: true,
+            opacity: 0.14,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          });
+          const halo = new THREE.Sprite(haloMat);
+          halo.scale.set(2.5, 2.5, 1);
+          group.add(halo);
+
+          menuGroup.add(group);
+
+          return {
+            id: config.id,
+            group: group,
+            hitMesh: hitMesh,
+            glassMat: glassMat,
+            wireMat: wireMat,
+            innerWire: innerWire,
+            innerMat: innerMat,
+            haloMat: haloMat,
+            baseColor: new THREE.Color(0xdadce8),
+            accentColor: new THREE.Color(config.accentHex),
+            anchorPos: new THREE.Vector3(),
+            baseScale: 1,
+            currentScale: 1,
+            hoverMix: 0,
+            labelEl: document.getElementById('label-' + config.id),
+            labelOffsetY: 1.08
+          };
+        }
+
+        const menuNodes = [
+          buildMenuNode({
+            id: 'about',
+            outerGeo: new THREE.IcosahedronGeometry(0.76, 0),
+            innerGeo: new THREE.OctahedronGeometry(0.38, 0),
+            accentHex: 0x3b82ff,
+            glowTex: blueGlowTex,
+            edgeThreshold: 1
+          }),
+          buildMenuNode({
+            id: 'projects',
+            outerGeo: new THREE.BoxGeometry(1.04, 1.04, 1.04),
+            innerGeo: new THREE.BoxGeometry(0.54, 0.54, 0.54),
+            accentHex: 0x8b5cf6,
+            glowTex: purpleGlowTex,
+            edgeThreshold: 1
+          }),
+          buildMenuNode({
+            id: 'contact',
+            outerGeo: new THREE.TorusKnotGeometry(0.45, 0.13, 56, 8, 2, 3),
+            innerGeo: new THREE.IcosahedronGeometry(0.26, 0),
+            accentHex: 0x3b82ff,
+            glowTex: blueGlowTex,
+            edgeThreshold: 10
+          })
+        ];
+
+        const hitMeshes = menuNodes.map(function (n) { return n.hitMesh; });
+
+        function layoutMenuNodes() {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const aspect = w / Math.max(h, 1);
+          const stacked = w < 768 && h >= 460;
+          const homeZ = getHomeZ();
+          const vHeight = 2 * homeZ * Math.tan((camera.fov * 0.5) * (Math.PI / 180));
+          const vWidth = vHeight * aspect;
+
+          if (stacked) {
+            /* Vertical stack on mobile screens */
+            const positions = [
+              new THREE.Vector3(0, 1.12, 0),
+              new THREE.Vector3(0, -1.02, 0),
+              new THREE.Vector3(0, -3.16, 0)
+            ];
+            menuNodes.forEach(function (node, idx) {
+              node.anchorPos.copy(positions[idx]);
+              node.group.position.copy(positions[idx]);
+              node.baseScale = 0.62;
+              node.currentScale = 0.62;
+              node.labelOffsetY = 0.76;
+            });
+          } else {
+            /* Balanced horizontal arc on tablet & desktop */
+            const spreadX = Math.min(3.6, Math.max(2.05, vWidth * 0.25));
+            const positions = [
+              new THREE.Vector3(-spreadX, -1.05, 0.25),
+              new THREE.Vector3(0, -1.48, 0.65),
+              new THREE.Vector3(spreadX, -1.05, 0.25)
+            ];
+            const scale = w < 960 ? 0.85 : 1.0;
+            menuNodes.forEach(function (node, idx) {
+              node.anchorPos.copy(positions[idx]);
+              node.group.position.copy(positions[idx]);
+              node.baseScale = scale;
+              node.currentScale = scale;
+              node.labelOffsetY = 1.06 * scale;
+            });
+          }
+
+          if (!activeSection && !cameraGlide.active) {
+            camera.position.z = homeZ;
+            cameraGlide.toPos.z = homeZ;
+          }
+        }
+
+        layoutMenuNodes();
+
+        /* --------------------------------------------------------------------
+           D. Pointer Raycasting & Device Tilt / Mouse Follow
+           -------------------------------------------------------------------- */
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2(-99, -99);
+        const targetParallax = { x: 0, y: 0 };
+        const smoothParallax = { x: 0, y: 0 };
+        let raycastHoveredId = null;
+        let pointerDownPos = { x: 0, y: 0 };
+
+        if (!isTouchDevice) {
+          window.addEventListener('pointermove', function (e) {
+            const nx = (e.clientX / window.innerWidth) * 2 - 1;
+            const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+            pointerNDC.set(nx, ny);
+            targetParallax.x = nx;
+            targetParallax.y = ny;
+          });
+        } else {
+          /* Gentle passive device tilt on mobile if emitted */
+          window.addEventListener('deviceorientation', function (e) {
+            if (prefersReducedMotion || e.gamma === null || e.beta === null) return;
+            const gx = Math.max(-25, Math.min(25, e.gamma)) / 25;
+            const by = Math.max(-25, Math.min(25, e.beta - 45)) / 25;
+            targetParallax.x = gx * 0.65;
+            targetParallax.y = -by * 0.65;
+          }, true);
+        }
+
+        canvas.addEventListener('pointerdown', function (e) {
+          pointerDownPos.x = e.clientX;
+          pointerDownPos.y = e.clientY;
+        });
+
+        canvas.addEventListener('click', function (e) {
+          if (activeSection || !introCompleted) return;
+          const dx = e.clientX - pointerDownPos.x;
+          const dy = e.clientY - pointerDownPos.y;
+          if (dx * dx + dy * dy > 64) return;
+
+          const clickNDC = new THREE.Vector2(
+            (e.clientX / window.innerWidth) * 2 - 1,
+            -(e.clientY / window.innerHeight) * 2 + 1
+          );
+          raycaster.setFromCamera(clickNDC, camera);
+          const hits = raycaster.intersectObjects(hitMeshes, false);
+          if (hits.length > 0 && hits[0].object.userData.nodeId) {
+            const id = hits[0].object.userData.nodeId;
+            const labelBtn = document.getElementById('label-' + id);
+            openSection(id, labelBtn);
+          }
+        });
+
+        /* --------------------------------------------------------------------
+           E. Camera Glide API for Section Transitions
+           -------------------------------------------------------------------- */
+        function startCameraGlide(toPos, toLook, durationMs) {
+          if (prefersReducedMotion) {
+            cameraGlide.active = false;
+            camera.position.set(toPos.x, toPos.y, toPos.z);
+            cameraGlide.currentLook.x = toLook.x;
+            cameraGlide.currentLook.y = toLook.y;
+            cameraGlide.currentLook.z = toLook.z;
+            cameraGlide.toPos = { x: toPos.x, y: toPos.y, z: toPos.z };
+            cameraGlide.toLook = { x: toLook.x, y: toLook.y, z: toLook.z };
+            camera.lookAt(toLook.x, toLook.y, toLook.z);
+            return;
+          }
+
+          cameraGlide.active = true;
+          cameraGlide.startTime = performance.now();
+          cameraGlide.duration = durationMs;
+          cameraGlide.fromPos = {
+            x: camera.position.x,
+            y: camera.position.y,
+            z: camera.position.z
+          };
+          cameraGlide.toPos = { x: toPos.x, y: toPos.y, z: toPos.z };
+          cameraGlide.fromLook = {
+            x: cameraGlide.currentLook.x,
+            y: cameraGlide.currentLook.y,
+            z: cameraGlide.currentLook.z
+          };
+          cameraGlide.toLook = { x: toLook.x, y: toLook.y, z: toLook.z };
+        }
+
+        sceneApi = {
+          glideToNode: function (id, durationMs) {
+            const targetNode = menuNodes.find(function (n) { return n.id === id; });
+            if (!targetNode) return;
+            const p = targetNode.group.position;
+            startCameraGlide(
+              { x: p.x * 0.78, y: p.y * 0.78, z: p.z + 2.85 },
+              { x: p.x, y: p.y, z: p.z },
+              durationMs || 950
+            );
+          },
+          glideToHome: function (durationMs) {
+            const homeZ = getHomeZ();
+            startCameraGlide(
+              { x: 0, y: 0, z: homeZ },
+              { x: 0, y: 0, z: 0 },
+              durationMs || 900
+            );
+          }
+        };
+
+        /* --------------------------------------------------------------------
+           F. Resize & Visibility Handling
+           -------------------------------------------------------------------- */
+        window.addEventListener('resize', function () {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          camera.aspect = w / Math.max(h, 1);
+          camera.updateProjectionMatrix();
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          layoutMenuNodes();
+        });
+
+        let rafId = null;
+        let lastFrameTime = performance.now();
+        let elapsed = 0;
+        let symbolDim = 1;
+        const projVec = new THREE.Vector3();
+
+        function animate(now) {
+          if (document.hidden) {
+            rafId = null;
+            return;
+          }
+          rafId = requestAnimationFrame(animate);
+
+          const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+          lastFrameTime = now;
+          if (!prefersReducedMotion) {
+            elapsed += dt;
+          }
+
+          /* Smooth mouse / tilt lerp */
+          if (!prefersReducedMotion) {
+            smoothParallax.x += (targetParallax.x - smoothParallax.x) * 0.055;
+            smoothParallax.y += (targetParallax.y - smoothParallax.y) * 0.055;
+          } else {
+            smoothParallax.x = 0;
+            smoothParallax.y = 0;
+          }
+
+          /* Smooth cursor ring follow */
+          if (!isTouchDevice && cursorRing && !prefersReducedMotion) {
+            cursorPos.rx += (cursorPos.x - cursorPos.rx) * 0.22;
+            cursorPos.ry += (cursorPos.y - cursorPos.ry) * 0.22;
+            cursorRing.style.left = cursorPos.rx + 'px';
+            cursorRing.style.top = cursorPos.ry + 'px';
+          }
+
+          /* Dim background symbols when a content panel is open */
+          const targetDim = activeSection ? 0.22 : 1.0;
+          symbolDim = prefersReducedMotion ? targetDim : (symbolDim + (targetDim - symbolDim) * 0.07);
+
+          /* Update floating 3D code symbols */
+          for (let i = 0; i < symbolItems.length; i++) {
+            const item = symbolItems[i];
+            if (!prefersReducedMotion) {
+              item.baseY += item.speedY * dt;
+              if (item.baseY > 7.5) item.baseY = -7.5;
+
+              const depthFactor = (item.baseZ + 16) / 18;
+              item.mesh.position.x =
+                item.baseX +
+                Math.sin(elapsed * 0.45 + item.phase) * item.ampX -
+                smoothParallax.x * 0.45 * depthFactor;
+              item.mesh.position.y =
+                item.baseY - smoothParallax.y * 0.32 * depthFactor;
+
+              item.mesh.rotation.x += item.rotSpeedX * dt;
+              item.mesh.rotation.y += item.rotSpeedY * dt;
+              item.mesh.rotation.z += item.rotSpeedZ * dt;
+            }
+            item.mat.opacity = item.baseOpacity * symbolDim;
+          }
+
+          /* Update faint particle dust */
+          if (!prefersReducedMotion) {
+            dustPoints.rotation.y = elapsed * 0.018 - smoothParallax.x * 0.04;
+            dustPoints.rotation.x = -smoothParallax.y * 0.03;
+          }
+          dustMat.opacity = 0.36 * symbolDim;
+
+          /* Raycast hover detection on 3D menu nodes (desktop home view) */
+          if (!isTouchDevice && !activeSection && introCompleted && !cameraGlide.active) {
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObjects(hitMeshes, false);
+            raycastHoveredId = hits.length > 0 ? hits[0].object.userData.nodeId : null;
+          } else {
+            raycastHoveredId = null;
+          }
+
+          const effectiveHoverId = activeSection ? null : (uiHoveredNode || raycastHoveredId);
+          document.body.classList.toggle('is-pointer', Boolean(raycastHoveredId && !activeSection));
+
+          /* Update 3D menu objects & project HTML labels */
+          const halfW = window.innerWidth * 0.5;
+          const halfH = window.innerHeight * 0.5;
+
+          for (let i = 0; i < menuNodes.length; i++) {
+            const node = menuNodes[i];
+            const isHovered = effectiveHoverId === node.id;
+            const isSelected = activeSection === node.id;
+
+            /* Gentle float & polyhedron rotation */
+            if (!prefersReducedMotion) {
+              const bob = Math.sin(elapsed * 1.15 + i * 2.1) * 0.09;
+              node.group.position.x = node.anchorPos.x + smoothParallax.x * 0.12;
+              node.group.position.y = node.anchorPos.y + bob + smoothParallax.y * 0.08;
+
+              const rotMult = isHovered ? 2.1 : 1.0;
+              node.group.rotation.y += dt * 0.32 * rotMult;
+              node.group.rotation.x += dt * 0.18 * rotMult;
+              node.innerWire.rotation.y -= dt * 0.65 * rotMult;
+              node.innerWire.rotation.z += dt * 0.42;
+            } else {
+              node.group.position.copy(node.anchorPos);
+            }
+
+            /* Scale & accent glow interpolation */
+            const targetHoverMix = (isHovered || isSelected) ? 1 : 0;
+            node.hoverMix = prefersReducedMotion
+              ? targetHoverMix
+              : (node.hoverMix + (targetHoverMix - node.hoverMix) * 0.14);
+
+            const targetScale = node.baseScale * (1 + node.hoverMix * 0.16);
+            node.currentScale = prefersReducedMotion
+              ? targetScale
+              : (node.currentScale + (targetScale - node.currentScale) * 0.14);
+            node.group.scale.setScalar(node.currentScale);
+
+            const nonSelectedFade = (activeSection && !isSelected) ? 0.18 : 1.0;
+            node.wireMat.color.copy(node.baseColor).lerp(node.accentColor, node.hoverMix);
+            node.wireMat.opacity = (0.65 + node.hoverMix * 0.35) * nonSelectedFade;
+            node.innerMat.opacity = (0.42 + node.hoverMix * 0.48) * nonSelectedFade;
+            node.glassMat.opacity = (0.34 + node.hoverMix * 0.16) * nonSelectedFade;
+            node.haloMat.opacity = (0.12 + node.hoverMix * 0.38) * nonSelectedFade;
+
+            /* Anchor HTML label to projected screen coordinates */
+            if (node.labelEl) {
+              node.labelEl.classList.toggle('is-hovered', isHovered);
+              projVec.set(
+                node.group.position.x,
+                node.group.position.y - node.labelOffsetY,
+                node.group.position.z
+              );
+              projVec.project(camera);
+              const sx = projVec.x * halfW + halfW;
+              const sy = -projVec.y * halfH + halfH;
+              node.labelEl.style.left = sx.toFixed(1) + 'px';
+              node.labelEl.style.top = sy.toFixed(1) + 'px';
+            }
+          }
+
+          /* Camera glide or home mouse-follow */
+          if (cameraGlide.active) {
+            const rawT = (now - cameraGlide.startTime) / cameraGlide.duration;
+            const t = Math.min(1, Math.max(0, rawT));
+            const e = easeInOutCubic(t);
+
+            camera.position.set(
+              cameraGlide.fromPos.x + (cameraGlide.toPos.x - cameraGlide.fromPos.x) * e,
+              cameraGlide.fromPos.y + (cameraGlide.toPos.y - cameraGlide.fromPos.y) * e,
+              cameraGlide.fromPos.z + (cameraGlide.toPos.z - cameraGlide.fromPos.z) * e
+            );
+            cameraGlide.currentLook.x =
+              cameraGlide.fromLook.x + (cameraGlide.toLook.x - cameraGlide.fromLook.x) * e;
+            cameraGlide.currentLook.y =
+              cameraGlide.fromLook.y + (cameraGlide.toLook.y - cameraGlide.fromLook.y) * e;
+            cameraGlide.currentLook.z =
+              cameraGlide.fromLook.z + (cameraGlide.toLook.z - cameraGlide.fromLook.z) * e;
+
+            camera.lookAt(
+              cameraGlide.currentLook.x,
+              cameraGlide.currentLook.y,
+              cameraGlide.currentLook.z
+            );
+
+            if (t >= 1) {
+              cameraGlide.active = false;
+            }
+          } else if (!activeSection) {
+            const homeZ = getHomeZ();
+            if (!prefersReducedMotion) {
+              camera.position.x = smoothParallax.x * 0.52;
+              camera.position.y = smoothParallax.y * 0.34;
+              camera.position.z = homeZ;
+            } else {
+              camera.position.set(0, 0, homeZ);
+            }
+            cameraGlide.currentLook.x = 0;
+            cameraGlide.currentLook.y = 0;
+            cameraGlide.currentLook.z = 0;
+            camera.lookAt(0, 0, 0);
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          } else if (!rafId) {
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(animate);
+          }
+        });
+
+        rafId = requestAnimationFrame(animate);
+      }
+
+      /* ========================================================================
+         9. BOOTSTRAP
+         ======================================================================== */
+      applyOwnerLinks();
+      setLanguage(detectInitialLang());
+
+      initThreeScene();
+
+      /* Complete intro automatically after ~1.65s (instant for reduced motion) */
+      introTimer = setTimeout(completeIntro, prefersReducedMotion ? 120 : 1650);
+    })();
+  </script>
+</body>
+</html>
